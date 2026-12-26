@@ -1,0 +1,133 @@
+{
+  "name": "lyai-factory",
+  "displayName": "LyAi Factory",
+  "description": "Control panel, live board, approvals and 3D factory monitor for LyAi Factory inside VS Code.",
+  "publisher": "lyai-labs",
+  "version": "1.0.0",
+  "icon": "media/icon.png",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LyAi-labs/lyai-factory-vscode.git"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "main": "./dist/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "scripts": {
+    "build": "npx esbuild src/extension.ts --bundle --platform=node --target=node20 --outfile=dist/extension.js --external:vscode",
+    "typecheck": "npx tsc --noEmit",
+    "package": "npm run build && npx @vscode/vsce@3.6.0 package --allow-missing-repository -o lyai-factory-1.0.0.vsix"
+  },
+  "contributes": {
+    "viewsContainers": {
+      "panel": [
+        {
+          "id": "factoria",
+          "title": "Factoría",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "factoria": [
+        {
+          "type": "webview",
+          "id": "factoria.panel",
+          "name": "LyAi Factory"
+        }
+      ],
+      "claude-sidebar-secondary": [
+        {
+          "type": "webview",
+          "id": "factoria.neuralGraph",
+          "name": "Neural Graph",
+          "when": "!claude-code:doesNotSupportSecondarySidebar"
+        }
+      ],
+      "claude-sidebar": [
+        {
+          "type": "webview",
+          "id": "factoria.neuralGraphPrimary",
+          "name": "Neural Graph",
+          "when": "claude-code:doesNotSupportSecondarySidebar"
+        }
+      ]
+    },
+    "commands": [
+      { "command": "factoria.abrir", "title": "LyAi Factory: Open Panel" },
+      { "command": "factoria.recargar", "title": "LyAi Factory: Reload State" },
+      { "command": "factoria.neuralGraph.recargar", "title": "LyAi Factory: Reload Neural Graph" },
+      { "command": "factoria.siguiente", "title": "LyAi Factory: Process Next Item" },
+      { "command": "factoria.diagramaLive", "title": "LyAi Factory: Open Live Panel" },
+      { "command": "factoria.exportarDossier", "title": "LyAi Factory: Export Runbook Dossier" },
+      { "command": "factoria.interruptor", "title": "LyAi Factory: Master Switch (On/Off)", "icon": "$(debug-disconnect)" }
+    ],
+    "configuration": {
+      "title": "LyAi Factory",
+      "properties": {
+        "factoria.factoryHome": {
+          "type": "string",
+          "default": "",
+          "description": "Path to your local lyai-factory clone (falls back to FACTORY_HOME env var or workspace root)."
+        },
+        "factoria.script": {
+          "type": "string",
+          "default": "",
+          "description": "Optional absolute path to nucleo/tablero.py."
+        },
+        "factoria.appRoot": {
+          "type": "string",
+          "default": "",
+          "description": "Optional directory containing managed project repositories (falls back to FACTORY_APP_ROOT)."
+        },
+        "factoria.wikiSpecsDir": {
+          "type": "string",
+          "default": "",
+          "description": "Optional directory containing versioned spec markdown files."
+        },
+        "factoria.vetoPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional path to the fail-closed veto JSON file (falls back to FACTORY_VETO_PATH)."
+        },
+        "factoria.panelUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:18610",
+          "description": "URL of your local LyAi Factory web panel (used by Neural Graph proxy)."
+        },
+        "factoria.autoRefreshSeconds": {
+          "type": "number",
+          "default": 3,
+          "description": "Auto-refresh interval in seconds."
+        }
+      }
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "factoria.interruptor",
+          "when": "view == factoria.panel",
+          "group": "navigation@0"
+        }
+      ]
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^3.6.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.6.3"
+  }
+}
